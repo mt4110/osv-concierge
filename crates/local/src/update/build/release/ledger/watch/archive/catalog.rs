@@ -77,8 +77,9 @@ impl Catalog {
         }
         let bytes = dir.read("index.bin").map_err(err)?;
         pin(&digest(&bytes), &seal.index_sha256)?;
-        let mut entries = bytes.chunks_exact(32);
-        if !entries.remainder().is_empty() {
+        let (entries, remainder) = bytes.as_chunks::<32>();
+        let mut entries = entries.iter().copied();
+        if !remainder.is_empty() {
             return Err("unaligned archive index".into());
         }
         for k in Stream::ALL {
@@ -93,13 +94,7 @@ impl Catalog {
                 continue;
             }
             for _ in seal.from[i]..seal.through[i] {
-                self.index[i].push(
-                    entries
-                        .next()
-                        .ok_or("short archive index")?
-                        .try_into()
-                        .map_err(err)?,
-                );
+                self.index[i].push(entries.next().ok_or("short archive index")?);
             }
         }
         if entries.next().is_some() {

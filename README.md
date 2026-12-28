@@ -70,6 +70,8 @@ npm と Cargo の両方がある場合は `--kind next`（npm）か `--kind rust
 
 ### macOS・GNU/Linux
 
+本体の [LTS 自動更新](docs/ci-lts.md) は専用の導入を選んだ場合に限ります。正式 LTS はまだ配信していません。以下のソース版に定期通信はありません。
+
 ビルドには Rust 2024 対応のツールチェーンとシステムリンカーが必要です。
 
 ```sh

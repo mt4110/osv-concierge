@@ -1,0 +1,110 @@
+name: Regression and signed builds
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing signed version tag on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  regression:
+    name: Regression (${{ matrix.runner }})
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source before executing tagged code
+        id: source
+        env:
+          RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          set -euo pipefail
+          cp -R tools/ci "$RUNNER_TEMP/policy"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9][0-9.rc-]*$ ]] || exit 1
+            commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+            if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+              [[ "$commit" = "$GITHUB_SHA" ]] || exit 1
+            fi
+            bash "$RUNNER_TEMP/policy/verify-tag.sh" "$RELEASE_TAG" "$commit"
+            git checkout --detach "$commit"
+          else
+            bash tools/ci/test-tag.sh
+          fi
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+      - name: Set up Rust and verified OSV-Scanner
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt,rust-docs
+          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
+          bash "$RUNNER_TEMP/policy/scanner.sh"
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
+      - name: Check formatting and lint changes
+        if: steps.source.outputs.tag == ''
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --offline --locked -- -D warnings
+          cargo test --offline --locked -p concierge-dist --example lts_update
+          preview=$(mktemp -d)
+          bash tools/dist/install-lts.sh --preview "$preview" "$(uname -s)"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            plutil -lint "$preview"/Library/LaunchAgents/*.plist
+          else
+            systemd-analyze --user verify "$preview"/.config/systemd/user/osv-concierge-lts.{timer,service}
+          fi
+      - name: Run workspace regression on selected commit
+        run: |
+          cargo test --workspace --offline --locked
+      - name: Build and smoke-test native distribution
+        id: package
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          if [[ -z "$TAG" ]]; then
+            TAG="v$(cargo metadata --locked --offline --no-deps --format-version 1 | jq -er '.packages[] | select(.name=="osv-concierge") | .version')"
+          fi
+          bash "$RUNNER_TEMP/policy/package.sh" "$TAG"
+      - name: Prepare unsigned LTS approval request for stable tags only
+        if: steps.source.outputs.tag != '' && !contains(steps.source.outputs.tag, '-')
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          OUTPUT_DIR: ${{ steps.package.outputs.directory }}
+          HOST_TARGET: ${{ steps.package.outputs.target }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          cd "$OUTPUT_DIR"
+          bash "$RUNNER_TEMP/policy/lts-manifest.sh" "$TAG" "$HOST_TARGET" "$commit"
+      - name: Store signed-tag build for maintainer review
+        if: steps.source.outputs.tag != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-concierge-${{ steps.source.outputs.tag }}-${{ steps.package.outputs.target }}
+          path: |
+            ${{ steps.package.outputs.directory }}/*.tar.gz
+            ${{ steps.package.outputs.directory }}/SHA256SUMS
+            ${{ steps.package.outputs.directory }}/lts-*.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
