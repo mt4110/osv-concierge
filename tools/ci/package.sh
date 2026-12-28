@@ -8,7 +8,11 @@ case "$target" in
   *) exit 1 ;;
 esac
 work=$(mktemp -d "${RUNNER_TEMP:?}/dist.XXXXXXXX")
-cargo run --locked --offline -p concierge-dist -- "$work/tap"
+if [[ $target == x86_64-unknown-linux-gnu ]]; then
+  bash "$(dirname "$0")/bookworm.sh" "$work"
+else
+  cargo run --locked --offline -p concierge-dist -- "$work/tap"
+fi
 archive="osv-concierge-${tag#v}-$target.tar.gz"
 out="$work/output"
 mkdir "$out" "$work/check"

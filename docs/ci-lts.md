@@ -29,12 +29,12 @@ bash tools/dist/install-lts.sh --enable
 
 ## メンテナー向け
 
-[ワークフロー](../.github/workflows/ci.yml) は GitHub ホストの macOS arm64 と Ubuntu x86_64 で実行します。トークンは読み取り専用、チェックアウト後の資格情報保存なし。PR は fork でも `pull_request` を使います。独自の秘密鍵、書き込みトークン、共有キャッシュは使いません。
+[ワークフロー](../.github/workflows/ci.yml) は GitHub ホストの macOS arm64 と Ubuntu x86_64 で実行します。PR とビルドは読み取り専用で、チェックアウト後に資格情報を保存しません。fork でも `pull_request` を使います。署名専用ジョブだけに OIDC と証明発行の権限を与え、ソースのチェックアウトや成果物の実行は行いません。保守者の秘密鍵は CI に置きません。
 
 1. PR と main で署名タグの受入・拒否、整形、Clippy、LTS 更新の試験、タイマー設定の検証、通常の回帰試験とネイティブ配布物の起動を確認します。実 DB などが必要な ignored 試験は別途実施します。Rust と検査用 OSV-Scanner の固定版は管理者が確認して更新します。Cargo と Actions の依存更新は週ごとの Dependabot PR で確認します。
 2. `vX.Y.Z` または `vX.Y.Z-rc.N` のタグ push 時に実行します。過去版を再作成するときは Actions の「Regression and signed builds」で main を選び、署名済みタグ名を入力します。タグにワークフローがない既存 RC にはこの手順を使います。
 3. main の [許可鍵](../tools/ci/allowed_signers) で注釈付きタグの SSH 署名を確認します。内部のタグ名、対象コミット、main の祖先であること、Cargo の版を照合し、タグのソースで通常試験と配布物の起動確認を行います。鍵の指紋は `SHA256:i9id47kAF+P8PHfopi0n1u7sopVYscp94HVYXONPlk8` です。初回の信頼は別経路で確認してください。
-4. 各環境で成功したアーカイブと SHA256SUMS を Actions に7日保管します。公開リポジトリの Actions 成果物は閲覧者が取得できるため、非公開資材は置きません。両環境の成功、レビュー完了、署名タグのコミットと配布内容を確認してから採否を判断します。ワークフローにリリース作成権限はありません。
+4. Linux 版は固定した Debian 12 のビルド環境でリンクします。glibc 2.36 を超える参照や起動時の警告はエラーです。両 OS の成功後、独立ジョブでアーカイブ、実行ファイル、`BUILD.json` の3件をまとめて [署名・証明](https://github.com/actions/attest) します。`unsigned-*` は1日だけ保管する中間物です。署名済み候補は7日間 Actions で取得できます。公開リポジトリのため、非公開資材は置きません。Release の作成権限はありません。
 5. 正式版形式のタグのときだけ、未署名の `lts-<target>.txt` も生成します。LTS として承認する場合に限り、端末上でタグと対象コミット、版、CPU、アーカイブの SHA-256、承認開始・終了時刻を独立に照合し、専用名前空間 `osv-concierge-lts` で許可鍵による SSH 署名を付けます。CI が作ったファイルを無検証で署名しないでください。署名対象は改行込みで次の1行です。
 
 ```text
@@ -44,3 +44,23 @@ lts-v1 VERSION TARGET COMMIT_SHA ARCHIVE_SHA256 NOT_BEFORE_UNIX EXPIRES_UNIX
 承認後に限り、同じ版の正式 Release（Latest）に `lts-<target>.txt`、同名に `.sig` を付けた署名、`osv-concierge-<version>-<target>.tar.gz` を揃える運用です。承認を継続する場合は期限内に再審査します。署名者は配布物に責任を持ちます。タグ署名だけではビルドされたバイナリの真正性は証明できません。
 
 **English** — Opt-in daily LTS updates use a dedicated installation and separately signed, time-limited approvals. No stable LTS is available yet. CI builds candidates only and cannot publish releases.
+
+## 取得した配布物の確認
+
+タグ付きの成果物名は `osv-concierge-v<版>-<対象>` です。手動実行では、証明のワークフローの SHA は実行時の main、ビルドしたソースの SHA は署名済みタグのコミットです。両者を照合するため、同じ署名に含まれる `BUILD.json` を使います。SHA256SUMS だけで判断しないでください。
+
+信頼済みの完全な Git 作業コピーで、Actions の実行 ID を指定します。次は main から手動実行した場合の例です。GitHub CLI、jq、SSH 署名対応の Git、tar、shasum を使います。
+
+```sh
+set -eu
+run=ここに実行ID
+tag=v0.20.0-rc.1
+target=aarch64-apple-darwin  # Linux は x86_64-unknown-linux-gnu
+git fetch origin main --tags
+sha=$(gh run view "$run" --json headSha --jq .headSha)
+out=$(mktemp -d)
+gh run download "$run" -n "osv-concierge-$tag-$target" -D "$out"
+bash tools/ci/verify-dist.sh "$tag" "$target" "$out" "$sha" "$run"
+```
+
+タグ push による実行では末尾に `"refs/tags/$tag"` を追加します。[gh attestation verify](https://cli.github.com/manual/gh_attestation_verify) で同梱の Sigstore 証明の署名、リポジトリ、ワークフロー、実行元の ref と SHA を確認します。署名済みの文書で実行 ID、3件のハッシュ、タグのオブジェクトとコミット、対象 OS・CPU、Cargo.lock も検証します。GitHub 上のビルド来歴の確認であり、Apple の公証や LTS 自動更新の承認は含みません。
