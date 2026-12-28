@@ -4,11 +4,19 @@ osv-concierge check [DIR] [--json]
 osv-concierge review [DIR] [--package NAME] [--kind next|rust] [--json]
 osv-concierge review [DIR] [--test SCRIPT] [--npm-cache DIR] [--test-image ID] [--socket UNIX_SOCKET | --start TARGET]
 osv-concierge setup [DIR] [--refresh | --offline] [--json]
+osv-concierge setup --guard [--from DIR] [--trust SHA256] [--accept] [--json]
 osv-concierge setup --npm DB [--cargo DB]
 osv-concierge setup --cargo DB
 osv-concierge hook install [DIR]
 
-【コミット前の確認】
+【試験版の作業ツリー・ステージ済み差分・保存物の検査】
+osv-concierge guard [--staged] [--explain] [--json]
+osv-concierge guard --image-archive TAR [--trivy-db TGZ --trivy-db-sha256 DIGEST] [--explain] [--json]
+osv-concierge guard --artifact FILE [--artifact-sha256 DIGEST] [--clamav-bundle DIR --clamav-trust DIGEST] [--explain] [--json]
+osv-concierge guard --guest-inventory FILE --guest-id DIGEST --guest-signer DIGEST [--trivy-db TGZ --trivy-db-sha256 DIGEST] [--explain] [--json]
+osv-concierge guard --nix-closure FILE --nix-closure-sha256 DIGEST [--nix-db FILE --nix-db-sha256 DIGEST [--nix-review FILE --nix-review-sha256 DIGEST]] [--explain] [--json]
+
+【コミット前の npm 差分】
 osv-concierge git-diff [DIR]
 osv-concierge pre-commit [DIR]
 

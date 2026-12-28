@@ -2,6 +2,7 @@
 mod dockerfile;
 mod release;
 mod signature;
+pub(crate) use release::worktree_candidates;
 pub use release::{
     Release, Rescan, ReviewOptions, build_release, build_remediation, ledger, plan_remediation,
     rescan_remediation, review_next_update, review_project, review_rust_update, trace_release,
@@ -10,6 +11,7 @@ pub use release::{
 mod tree;
 pub use dockerfile::Project;
 pub use signature::keygen;
+pub(crate) use signature::load as load_signing_key;
 mod layer;
 mod oci;
 mod verify;

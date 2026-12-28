@@ -31,6 +31,9 @@ pub struct Lock {
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum Scan {
     NotConfigured,
+    Unavailable {
+        reason: &'static str,
+    },
     Empty,
     Failed,
     Checked {

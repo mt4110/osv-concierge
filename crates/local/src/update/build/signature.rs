@@ -55,7 +55,7 @@ fn key_file(path: &Path) -> Result<(Bundle, &str), String> {
     ))
 }
 
-pub(super) fn load(path: &Path, input: &Path) -> Result<SigningKey, String> {
+pub(crate) fn load(path: &Path, input: &Path) -> Result<SigningKey, String> {
     let real = path
         .canonicalize()
         .map_err(|_| "cannot locate signing key")?;

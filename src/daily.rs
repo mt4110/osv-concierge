@@ -59,6 +59,9 @@ fn finish(check: Check, json: bool) -> Result<u8, String> {
 }
 
 pub(super) fn setup(args: &[String]) -> Result<u8, String> {
+    if args.iter().any(|arg| arg == "--guard") {
+        return crate::guard::setup(args);
+    }
     const USAGE: &str = "使い方  osv-concierge setup [DIR] [--refresh | --offline] [--json]\n手元の ZIP を登録する場合などは osv-concierge help setup を確認してください。";
     let mut options = profile::Options::default();
     let (mut npm, mut cargo, mut dir, mut json) = (None, None, None, false);

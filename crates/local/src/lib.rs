@@ -5,6 +5,8 @@ mod evidence;
 mod files;
 pub mod git;
 #[cfg(unix)]
+pub mod guard;
+#[cfg(unix)]
 mod update;
 
 #[cfg(unix)]

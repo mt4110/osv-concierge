@@ -5,6 +5,8 @@ mod daily;
 mod diagnostics;
 #[cfg(unix)]
 mod fleet;
+#[cfg(unix)]
+mod guard;
 mod help;
 mod json;
 #[cfg(unix)]
@@ -33,6 +35,8 @@ fn run(args: &[String]) -> Result<u8, String> {
         Some("setup") => daily::setup(&args[1..]),
         #[cfg(unix)]
         Some("review") => review::run(&args[1..]),
+        #[cfg(unix)]
+        Some("guard") => guard::run(&args[1..]),
         #[cfg(not(unix))]
         None | Some("check" | "setup" | "review") => {
             Err("check・setup・review は macOS / Linux に対応しています。".into())

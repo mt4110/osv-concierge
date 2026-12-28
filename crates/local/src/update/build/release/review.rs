@@ -21,6 +21,22 @@ use concierge_core::{
 use serde_json::{Value, json};
 use std::{cell::OnceCell, collections::BTreeMap, path::Path};
 
+/// Candidate discovery only. Lock and manifest come from the same frozen snapshot.
+pub(crate) fn worktree_candidates(
+    kind: Kind,
+    manifest: &[u8],
+    lock: &[u8],
+    target: &concierge_core::update::daily::Target,
+) -> Result<Vec<(String, Vec<u8>)>, String> {
+    match kind {
+        Kind::Rust => cargo::candidates(lock, &target.name, &target.current),
+        Kind::Next => {
+            let cache = daily::cache_path(None)?;
+            npm::candidates(&cache, manifest, lock, &target.name, &target.current)
+        }
+    }
+}
+
 pub fn review_rust_update(
     dir: &Path,
     socket: Option<&str>,
