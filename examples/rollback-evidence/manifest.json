@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "service": "demo-api/prod",
+  "ecosystem": "npm",
+  "package": "concierge-fixture",
+  "advisory": "CVE-2099-0001",
+  "as_of": 135,
+  "max_age": 30,
+  "baseline": {
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scan": {
+      "file": "scan-baseline.json",
+      "sha256": "793970a1736956996b7c3936ae04e437807db01ff29c836ea50d4ba5ec562336"
+    }
+  },
+  "candidates": [
+    {
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "scan": {
+        "file": "scan-candidate-1.json",
+        "sha256": "28226cb4ee9223cc77d5a718b923da1aaad2606e3ca93bb1006ee18c8c6ad6b0"
+      },
+      "test": {
+        "file": "test-candidate-1.json",
+        "sha256": "35f530c98b4bdd3f97d3a29d744fd92ea7ee085607e38bde41770b09d7cc558b"
+      }
+    },
+    {
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "scan": {
+        "file": "scan-candidate-2.json",
+        "sha256": "547093d3a068de9ab2f38433b9394c4d867d592813051c9098e569b7b37a67a3"
+      },
+      "test": {
+        "file": "test-candidate-2.json",
+        "sha256": "4889f33d38dbe2cf7232c40d1a402914d0b1596aed1d6a653719244557e57a31"
+      }
+    }
+  ],
+  "observations": {
+    "file": "history.json",
+    "sha256": "1569fa971cf5929708f1d621a2c4d6031460bc43325c883d6220cec461eb8be8"
+  }
+}

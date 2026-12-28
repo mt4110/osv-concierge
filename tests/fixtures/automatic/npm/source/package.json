@@ -1,0 +1,8 @@
+{
+  "name": "concierge-example",
+  "version": "1.0.0",
+  "dependencies": {
+    "concierge-fixture": "^1.0.0",
+    "concierge-addon": "^2.0.0"
+  }
+}

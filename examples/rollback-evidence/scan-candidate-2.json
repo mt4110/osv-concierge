@@ -1,0 +1,35 @@
+{
+  "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "service": "demo-api/prod",
+  "scanner": "osv-scanner",
+  "scanner_version": "2.7.1",
+  "database": "fixture-db-v1",
+  "scope": "npm-final-artifact-all-packages",
+  "complete": true,
+  "at": 82,
+  "report": {
+    "results": [
+      {
+        "source": {
+          "path": "package-lock.json",
+          "type": "lockfile"
+        },
+        "packages": [
+          {
+            "package": {
+              "name": "concierge-fixture",
+              "version": "2.0.0",
+              "ecosystem": "npm"
+            }
+          }
+        ]
+      }
+    ],
+    "experimental_config": {
+      "licenses": {
+        "summary": false,
+        "allowlist": null
+      }
+    }
+  }
+}

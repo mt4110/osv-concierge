@@ -1,0 +1,7 @@
+{
+  "name": "qa-graph",
+  "version": "1.0.0",
+  "dependencies": {
+    "concierge-fixture": "^1.0.0"
+  }
+}

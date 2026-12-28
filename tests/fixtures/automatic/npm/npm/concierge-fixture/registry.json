@@ -1,0 +1,29 @@
+{
+  "name": "concierge-fixture",
+  "versions": {
+    "1.0.0": {
+      "name": "concierge-fixture",
+      "version": "1.0.0",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.0.tgz",
+        "integrity": "sha512-rRXiJwUFDXgAqZ9yWkU3Gfwi5G4wfQ0PTL1TcNzKcp9VKAeXPXpMHBpo0KSuy9l4potiT/1g0usJBobodtrQ1g=="
+      }
+    },
+    "1.0.1": {
+      "name": "concierge-fixture",
+      "version": "1.0.1",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.1.tgz",
+        "integrity": "sha512-kYsf7u0oFO2ipsP/1eExRbdI8amjImWIoRCYIJLL7o71jIa7DnsabCHKlkuNpKPwrzCtVFSBBCO0ub94Y+CD+g=="
+      }
+    },
+    "1.0.2": {
+      "name": "concierge-fixture",
+      "version": "1.0.2",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.2.tgz",
+        "integrity": "sha512-TIKBsvBdDofUNGl7aApv3ZNx8R7pJpQS/wxfvIb7/LqSJKjsyp6BeHyRj6X6toz8RYTXZn8kurJR+UISUb+9uQ=="
+      }
+    }
+  }
+}

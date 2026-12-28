@@ -1,0 +1,20 @@
+{
+  "name": "concierge-example",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "concierge-example",
+      "version": "1.0.0",
+      "dependencies": {
+        "concierge-fixture": "^1.0.0"
+      }
+    },
+    "node_modules/concierge-fixture": {
+      "version": "1.1.0",
+      "resolved": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.1.0.tgz",
+      "integrity": "sha512-Tbm1Q1UYV5btvv9uH1KIpYAFwcN+Rt7MKlzv9ULOIxW+oK1DKhlssqEMFRWo1noIEXGEyt1zDMftdtd5OQRnPw=="
+    }
+  }
+}

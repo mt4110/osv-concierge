@@ -1,0 +1,11 @@
+{
+  "name": "concierge-example",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node test.cjs",
+    "start": "node -p \"require('concierge-fixture/package.json').version\""
+  },
+  "dependencies": {
+    "concierge-fixture": "^1.0.0"
+  }
+}

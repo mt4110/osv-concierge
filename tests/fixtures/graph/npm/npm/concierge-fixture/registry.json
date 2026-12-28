@@ -1,0 +1,57 @@
+{
+  "name": "concierge-fixture",
+  "versions": {
+    "1.0.0": {
+      "name": "concierge-fixture",
+      "version": "1.0.0",
+      "main": "index.js",
+      "dependencies": {
+        "concierge-addon": "2.0.0"
+      },
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.0.tgz",
+        "integrity": "sha512-KueWdLwTU+KbRUQ8G9aUPXtNU+KHtID9k5JoyJV1vs0cXni72n9nyQmGyi+ke+dU/O3ObucL0T5AJBxK1NyzPw=="
+      }
+    },
+    "1.0.1": {
+      "name": "concierge-fixture",
+      "version": "1.0.1",
+      "main": "index.js",
+      "dependencies": {
+        "concierge-addon": "2.0.2"
+      },
+      "scripts": {
+        "postinstall": "exit 1"
+      },
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.1.tgz",
+        "integrity": "sha512-tr20GUISZ11EAnDYcOXqDeT6io4TWX2MTlmqv9+QgYXrkqM2piIOkpl/vHyI4ktUNIdwvbYIJ4G1EuEZaOvT6w=="
+      }
+    },
+    "1.0.2": {
+      "name": "concierge-fixture",
+      "version": "1.0.2",
+      "main": "index.js",
+      "dependencies": {
+        "concierge-addon": "2.0.2"
+      },
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.0.2.tgz",
+        "integrity": "sha512-x0iQaTGa9gQKP7Nsl6utQZt4kPOzF022DHV7Z+CQbn++/cuu8Ppil8tHpKf4XVzYv7+KmZzMUX3rKCNkqWNvgQ=="
+      }
+    },
+    "1.1.0": {
+      "name": "concierge-fixture",
+      "version": "1.1.0",
+      "main": "index.js",
+      "dependencies": {
+        "concierge-addon": "2.0.2",
+        "concierge-extra": "1.0.0"
+      },
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-fixture/-/concierge-fixture-1.1.0.tgz",
+        "integrity": "sha512-Ka5682hcgpr0fc+RFdaJsqw1w/XWdF0DhTXWPCGcBDsl47kTBFWrXM98I1wS8WK8riMWTddkMloVTPXuU8XDow=="
+      }
+    }
+  }
+}

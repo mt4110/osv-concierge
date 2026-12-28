@@ -1,0 +1,32 @@
+class OsvConcierge < Formula
+  desc "Check npm and Cargo lockfiles against local OSV data"
+  homepage "file://#{File.expand_path("../INSTALL.md", __dir__)}"
+  url "file://#{File.expand_path("../archives/@ARCHIVE@", __dir__)}"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on "osv-scanner"
+  depends_on :@OS@
+  depends_on arch: :@ARCH@
+
+  def install
+    bin.install "osv-concierge"
+    doc.install "LICENSE", "THIRD-PARTY-NOTICES.txt", "INSTALL.md"
+  end
+
+  def caveats
+    <<~EOS
+      既知の勧告は公式 OSV-Scanner v2 で検査します。初回検査に Docker や Rust は不要です。公開 DB 取得に curl 7.83 以降を使います。
+      package-lock.json または Cargo.lock があるフォルダで初回の準備と検査を実行します。
+        osv-concierge setup
+      普段は osv-concierge だけでオフライン検査できます。
+      終了3は要確認、終了4は判定保留・未検査です。詳しくは osv-concierge help setup
+    EOS
+  end
+
+  test do
+    assert_equal "osv-concierge #{version}", shell_output("#{bin}/osv-concierge --version").strip
+    assert_match "osv-concierge setup", shell_output("#{bin}/osv-concierge --help")
+  end
+end

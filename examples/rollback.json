@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "service": "demo-api/prod",
+  "ecosystem": "npm",
+  "package": "concierge-fixture",
+  "advisory": "CVE-2099-0001",
+  "as_of": 135,
+  "max_age": 30,
+  "baseline": {
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "database": "fixture-db-v1",
+    "complete": true,
+    "report": {
+      "results": [
+        {
+          "source": {
+            "path": "package-lock.json",
+            "type": "lockfile"
+          },
+          "packages": [
+            {
+              "package": {
+                "name": "concierge-fixture",
+                "version": "1.0.0",
+                "ecosystem": "npm",
+                "purl": "pkg:npm/concierge-fixture@1.0.0?source=PUBLIC_REGISTRY"
+              },
+              "groups": [
+                {
+                  "ids": [
+                    "GHSA-demo-demo-demo"
+                  ],
+                  "aliases": [
+                    "CVE-2099-0001",
+                    "GHSA-demo-demo-demo"
+                  ],
+                  "max_severity": ""
+                }
+              ],
+              "vulnerabilities": [
+                {
+                  "affected": [
+                    {
+                      "package": {
+                        "ecosystem": "npm",
+                        "name": "concierge-fixture"
+                      },
+                      "versions": [
+                        "1.0.0"
+                      ]
+                    }
+                  ],
+                  "aliases": [
+                    "CVE-2099-0001"
+                  ],
+                  "id": "GHSA-demo-demo-demo",
+                  "modified": "2025-01-01T00:00:00Z",
+                  "schema_version": "1.6.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "experimental_config": {
+        "licenses": {
+          "summary": false,
+          "allowlist": null
+        }
+      }
+    }
+  },
+  "candidates": [
+    {
+      "artifact": {
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "database": "fixture-db-v1",
+        "complete": true,
+        "report": {
+          "results": [
+            {
+              "source": {
+                "path": "package-lock.json",
+                "type": "lockfile"
+              },
+              "packages": [
+                {
+                  "package": {
+                    "name": "concierge-fixture",
+                    "version": "1.0.1",
+                    "ecosystem": "npm",
+                    "purl": "pkg:npm/concierge-fixture@1.0.1?source=PUBLIC_REGISTRY"
+                  }
+                }
+              ]
+            }
+          ],
+          "experimental_config": {
+            "licenses": {
+              "summary": false,
+              "allowlist": null
+            }
+          }
+        }
+      },
+      "tests": "passed"
+    },
+    {
+      "artifact": {
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "database": "fixture-db-v1",
+        "complete": true,
+        "report": {
+          "results": [
+            {
+              "source": {
+                "path": "package-lock.json",
+                "type": "lockfile"
+              },
+              "packages": [
+                {
+                  "package": {
+                    "name": "concierge-fixture",
+                    "version": "2.0.0",
+                    "ecosystem": "npm"
+                  }
+                }
+              ]
+            }
+          ],
+          "experimental_config": {
+            "licenses": {
+              "summary": false,
+              "allowlist": null
+            }
+          }
+        }
+      },
+      "tests": "failed"
+    }
+  ],
+  "observations": [
+    {
+      "at": 100,
+      "complete": true,
+      "expected": 2,
+      "running": [
+        {
+          "instance": "task-1",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "instance": "task-2",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "at": 110,
+      "complete": true,
+      "expected": 2,
+      "running": [
+        {
+          "instance": "task-1",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "instance": "task-2",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "at": 120,
+      "complete": false,
+      "expected": 2,
+      "running": [
+        {
+          "instance": "task-1",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "at": 130,
+      "complete": true,
+      "expected": 2,
+      "running": [
+        {
+          "instance": "task-1",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "instance": "task-2",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ]
+}

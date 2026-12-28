@@ -1,0 +1,1 @@
+{"schema":1,"package":"concierge-fixture","advisory":"CVE-2099-0001","candidates":["a-failing.json","b-good.json","c-affected.json","d-not-run.json"]}

@@ -1,0 +1,14 @@
+{
+  "name": "concierge-extra",
+  "versions": {
+    "1.0.0": {
+      "name": "concierge-extra",
+      "version": "1.0.0",
+      "main": "index.js",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/concierge-extra/-/concierge-extra-1.0.0.tgz",
+        "integrity": "sha512-U4zvQxNyQlFjey4RM8g/Tqo3vIJbqrk6yjaTi35xbMwbXPkm43Oq79B69Y1OcdhEsXjo1HfbKTKtnrIzwy0Rkg=="
+      }
+    }
+  }
+}

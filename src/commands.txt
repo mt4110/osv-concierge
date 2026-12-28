@@ -1,0 +1,97 @@
+【普段の検査と初期設定】
+osv-concierge
+osv-concierge check [DIR] [--json]
+osv-concierge review [DIR] [--package NAME] [--kind next|rust] [--json]
+osv-concierge review [DIR] [--test SCRIPT] [--npm-cache DIR] [--test-image ID] [--socket UNIX_SOCKET | --start TARGET]
+osv-concierge setup [DIR] [--refresh | --offline] [--json]
+osv-concierge setup --npm DB [--cargo DB]
+osv-concierge setup --cargo DB
+osv-concierge hook install [DIR]
+
+【コミット前の確認】
+osv-concierge git-diff [DIR]
+osv-concierge pre-commit [DIR]
+
+【依存の検査と更新候補の比較】
+osv-concierge scan-lock next|rust LOCK DATABASE
+osv-concierge diff BEFORE.json AFTER.json
+osv-concierge review-update next DIR --test-image NODE_IMAGE_ID --npm-cache DIR [--socket UNIX_SOCKET | --start TARGET] [--test SCRIPT]
+osv-concierge review-update rust DIR --test-image RUST_IMAGE_ID [--socket UNIX_SOCKET | --start TARGET] [--test NAME]
+osv-concierge validate-update DIR IMAGE_ID [UNIX_SOCKET]
+osv-concierge plan-remediation next|rust DIR IMAGE_ID OUT [UNIX_SOCKET]
+
+【署名とビルドの検証】
+osv-concierge keygen OUT_DIR
+osv-concierge build-remediation next DIR IMAGE_ID SERVICE OUT SIGN_KEY [UNIX_SOCKET]
+osv-concierge build-remediation rust DIR IMAGE_ID SERVICE OUT SIGN_KEY BIN [UNIX_SOCKET]
+osv-concierge verify-remediation OUT PROOF_SHA256 PUBLIC_KEY
+osv-concierge build-release next DIR SERVICE OUT SIGN_KEY NODE_IMAGE_ID [UNIX_SOCKET]
+osv-concierge build-release rust DIR SERVICE OUT SIGN_KEY BIN [UNIX_SOCKET]
+osv-concierge verify-release OUT PROOF_SHA256 PUBLIC_KEY [SOURCE_DIR]
+osv-concierge build-proof DIR IMAGE_ID SERVICE OUT [UNIX_SOCKET] [--sign-key FILE] [--dockerfile FILE --base IMAGE_ID [--context-prefix DIR]]
+osv-concierge verify-proof OUT PROOF_SHA256 PUBLIC_KEY
+
+【保存した配備記録の照合と再生】
+osv-concierge trace-remediation OUT PROOF_SHA256 PUBLIC_KEY CAPTURE.json AS_OF MAX_AGE
+osv-concierge trace-release OUT PROOF_SHA256 PUBLIC_KEY CAPTURE.json AS_OF MAX_AGE
+osv-concierge trace-ecs OUT PROOF_SHA256 CAPTURE.json AS_OF MAX_AGE [--verify-key FILE]
+osv-concierge assemble DIR
+osv-concierge replay CASE.json [--ecs CAPTURE.json]
+
+【OSVデータベースと再検査の履歴】
+osv-concierge sign-database KIND ZIP ZIP_SHA256 SERIAL PUBLISHED EXPIRES PREVIOUS OUT KEY
+osv-concierge update-database KIND BUNDLE RELEASE_SHA256 STORE HEAD DB_PUB NOW
+osv-concierge rescan-remediation PROOF PROOF_SHA256 PUBLIC_KEY HISTORY OUT [UNIX_SOCKET] [--plan INPUT]
+osv-concierge rescan-signed PROOF PIN BUILD_PUB HISTORY JOURNAL HEAD STORE DB_HEAD DB_PUB LOG_KEY NOW [SOCKET] [--plan INPUT]
+osv-concierge verify-history JOURNAL HEAD LOG_PUB STORE DB_HEAD DB_PUB
+osv-concierge history-seal CONFIG ANCHOR PREVIOUS
+osv-concierge history-check CONFIG ANCHOR HEAD [--full]
+
+【プロジェクトの監視】
+osv-concierge watch-init CONFIG ANCHOR DB_HEAD JOURNAL_HEAD
+osv-concierge watch-put CONFIG ANCHOR SEQUENCE CAPTURE [NOW]
+osv-concierge watch-once CONFIG ANCHOR [NOW]
+osv-concierge watch CONFIG ANCHOR [TICKS]
+osv-concierge watch-status CONFIG ANCHOR
+osv-concierge watch-update CONFIG ANCHOR BUNDLE RELEASE_SHA256 [NOW]
+osv-concierge watch-guard CONFIG ANCHOR [NOW]
+
+【複数プロジェクトの監視と転送】
+osv-concierge fleet-once MANIFEST [NOW]
+osv-concierge fleet-watch MANIFEST [TICKS]
+osv-concierge fleet-status MANIFEST
+osv-concierge fleet-send MANIFEST [NOW]
+osv-concierge fleet-forward MANIFEST [TICKS]
+osv-concierge fleet-guard-once MANIFEST [NOW]
+osv-concierge fleet-guard MANIFEST [TICKS]
+
+【観測の収集と送信】
+osv-concierge collector-init CONFIG ANCHOR [NOW]
+osv-concierge collector-beat CONFIG PLANNED [NOW]
+osv-concierge collector-put CONFIG SEQUENCE CAPTURE [NOW]
+osv-concierge collector-ingest CONFIG CHECKPOINT SOURCE_HEAD FIRST COUNT DIR [NOW]
+osv-concierge collector-batch CONFIG CHECKPOINT SOURCE_HEAD FIRST COUNT DIR [NOW]
+osv-concierge collector-send CONFIG ANCHOR [NOW]
+osv-concierge verify-delivery CONFIG ANCHOR GUARD_HEAD [NOW]
+
+【収集原本の保全と復元】
+osv-concierge collector-seal CONFIG CHECKPOINT SOURCE_HEAD
+osv-concierge collector-check CONFIG CHECKPOINT SOURCE_HEAD [--full]
+osv-concierge collector-export CONFIG CHECKPOINT NEW_DIR
+osv-concierge collector-retire CONFIG CHECKPOINT BACKUP --compact
+osv-concierge collector-restore CONFIG BACKUP CHECKPOINT NEW_DIR
+osv-concierge space-status CONFIG ANCHOR GUARD_HEAD [NOW]
+
+【監視記録の退避と復元】
+osv-concierge archive-media-init CONFIG ANCHOR MOUNT
+osv-concierge archive-maintain CONFIG ANCHOR POLICY HEAD MEDIA_HEAD [NOW] [--compact]
+osv-concierge archive-export CONFIG GENERATIONS HEAD NEW_DIR
+osv-concierge archive-list CONFIG GENERATIONS HEAD
+osv-concierge archive-verify CONFIG GENERATIONS HEAD
+osv-concierge archive-retire CONFIG ANCHOR HEAD BACKUP --compact
+osv-concierge archive-restore CONFIG GENERATIONS HEAD NEW_DIR [--generation N]
+
+【使い方とバージョン】
+osv-concierge help [COMMAND|all]
+osv-concierge --help
+osv-concierge --version

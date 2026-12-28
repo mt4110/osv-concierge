@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "package-lock.json",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "concierge-fixture",
+            "version": "1.0.1",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/concierge-fixture@1.0.1?source=PUBLIC_REGISTRY"
+          }
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+  "serviceName": "demo-api",
+  "containerName": "api",
+  "snapshots": [
+    {
+      "at": 100,
+      "before": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/1",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "pages": [
+        {
+          "requestToken": null,
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001000"
+            ],
+            "nextToken": "page-2"
+          }
+        },
+        {
+          "requestToken": "page-2",
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001001"
+            ],
+            "nextToken": null
+          }
+        }
+      ],
+      "details": [
+        {
+          "tasks": [
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001000",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/1",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001001",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/1",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            }
+          ],
+          "failures": []
+        }
+      ],
+      "after": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/1",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:1",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "at": 110,
+      "before": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/2",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "pages": [
+        {
+          "requestToken": null,
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001100"
+            ],
+            "nextToken": "page-2"
+          }
+        },
+        {
+          "requestToken": "page-2",
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001101"
+            ],
+            "nextToken": null
+          }
+        }
+      ],
+      "details": [
+        {
+          "tasks": [
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001100",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/2",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            },
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001101",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/2",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            }
+          ],
+          "failures": []
+        }
+      ],
+      "after": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/2",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "at": 115,
+      "before": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/2",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "pages": [
+        {
+          "requestToken": null,
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001150"
+            ],
+            "nextToken": "page-2"
+          }
+        },
+        {
+          "requestToken": "page-2",
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001151"
+            ],
+            "nextToken": null
+          }
+        }
+      ],
+      "details": [
+        {
+          "tasks": [
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001150",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/2",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            },
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001151",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/2",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:2",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            }
+          ],
+          "failures": []
+        }
+      ],
+      "after": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/3",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "at": 120,
+      "before": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/3",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "pages": [
+        {
+          "requestToken": null,
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001200"
+            ],
+            "nextToken": "page-2"
+          }
+        }
+      ],
+      "details": [
+        {
+          "tasks": [
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001200",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/3",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ]
+            }
+          ],
+          "failures": []
+        }
+      ],
+      "after": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/3",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:3",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "at": 130,
+      "before": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:4",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/4",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:4",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "pages": [
+        {
+          "requestToken": null,
+          "response": {
+            "taskArns": [
+              "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001300"
+            ],
+            "nextToken": "page-2"
+          }
+        }
+      ],
+      "details": [
+        {
+          "tasks": [
+            {
+              "taskArn": "arn:aws:ecs:ap-northeast-1:123456789012:task/prod/00000000000000000000000000001300",
+              "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+              "group": "service:demo-api",
+              "startedBy": "ecs-svc/4",
+              "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:4",
+              "desiredStatus": "RUNNING",
+              "lastStatus": "RUNNING",
+              "containers": [
+                {
+                  "name": "api",
+                  "lastStatus": "RUNNING",
+                  "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          ],
+          "failures": []
+        }
+      ],
+      "after": {
+        "services": [
+          {
+            "clusterArn": "arn:aws:ecs:ap-northeast-1:123456789012:cluster/prod",
+            "serviceName": "demo-api",
+            "serviceArn": "arn:aws:ecs:ap-northeast-1:123456789012:service/prod/demo-api",
+            "status": "ACTIVE",
+            "schedulingStrategy": "REPLICA",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:4",
+            "deployments": [
+              {
+                "status": "PRIMARY",
+                "id": "ecs-svc/4",
+                "taskDefinition": "arn:aws:ecs:ap-northeast-1:123456789012:task-definition/demo:4",
+                "desiredCount": 2,
+                "runningCount": 2,
+                "pendingCount": 0,
+                "rolloutState": "COMPLETED"
+              }
+            ]
+          }
+        ],
+        "failures": []
+      }
+    }
+  ]
+}

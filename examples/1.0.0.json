@@ -1,0 +1,59 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "package-lock.json",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "concierge-fixture",
+            "version": "1.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/concierge-fixture@1.0.0?source=PUBLIC_REGISTRY"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-demo-demo-demo"
+              ],
+              "aliases": [
+                "CVE-2099-0001",
+                "GHSA-demo-demo-demo"
+              ],
+              "max_severity": ""
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "concierge-fixture"
+                  },
+                  "versions": [
+                    "1.0.0"
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2099-0001"
+              ],
+              "id": "GHSA-demo-demo-demo",
+              "modified": "2025-01-01T00:00:00Z",
+              "schema_version": "1.6.0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}
