@@ -18,6 +18,6 @@ cp "$archive" "$out/"
 cd "$out"
 tar -tzf "$archive" | diff -u <(printf '%s\n' osv-concierge LICENSE INSTALL.md THIRD-PARTY-NOTICES.txt) -
 tar -xzf "$archive" -C "$work/check"
-[[ $("$work/check/osv-concierge" --version) = "osv-concierge ${tag#v}" ]]
+[[ $("$work/check/osv-concierge" --version) = "osv-concierge ${tag#v}" ]] || exit 1
 shasum -a 256 "$archive" > SHA256SUMS
 printf 'directory=%s\ntarget=%s\n' "$out" "$target" >> "${GITHUB_OUTPUT:?}"
