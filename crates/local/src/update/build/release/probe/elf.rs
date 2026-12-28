@@ -29,7 +29,8 @@ pub(super) fn verify(elf: &[u8], arch: &str) -> Result<(), String> {
         .get(start..)
         .and_then(|s| s.get(..count * 64))
         .ok_or(BAD)?;
-    let names = table.chunks_exact(64).nth(index).ok_or(BAD)?;
+    let (sections, _) = table.as_chunks::<64>();
+    let names = sections.get(index).ok_or(BAD)?;
     if u32::from_le_bytes(number(names, 4)?) != 3 {
         return Err(BAD.into());
     }
@@ -41,7 +42,7 @@ pub(super) fn verify(elf: &[u8], arch: &str) -> Result<(), String> {
         "__llvm_prf_data",
     ];
     let mut required = std::collections::BTreeSet::from(keys);
-    for section in table.chunks_exact(64) {
+    for section in sections {
         let at = u32::from_le_bytes(number(section, 0)?) as usize;
         let name = names.get(at..).ok_or(BAD)?;
         for key in keys {
