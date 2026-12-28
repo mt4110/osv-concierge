@@ -96,15 +96,83 @@ jobs:
           commit=$(git rev-parse HEAD)
           cd "$OUTPUT_DIR"
           bash "$RUNNER_TEMP/policy/lts-manifest.sh" "$TAG" "$HOST_TARGET" "$commit"
-      - name: Store signed-tag build for maintainer review
+      - name: Record verified checkout and package inputs
+        if: steps.source.outputs.tag != ''
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          TARGET: ${{ steps.package.outputs.target }}
+          OUTPUT_DIR: ${{ steps.package.outputs.directory }}
+        run: bash "$RUNNER_TEMP/policy/record-build.sh" "$TAG" "$TARGET" "$OUTPUT_DIR"
+      - name: Transfer unsigned build to isolated signer
         if: steps.source.outputs.tag != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: osv-concierge-${{ steps.source.outputs.tag }}-${{ steps.package.outputs.target }}
+          name: unsigned-${{ steps.package.outputs.target }}
+          path: ${{ steps.package.outputs.directory }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  attest:
+    name: Sign and attest (${{ matrix.target }})
+    needs: regression
+    if: >-
+      github.repository == 'mt4110/osv-concierge' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'push' && github.ref_type == 'tag'))
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-unknown-linux-gnu]
+    steps:
+      # No checkout, build, or execution of any downloaded binary in this job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-${{ matrix.target }}
+          path: payload
+          digest-mismatch: error
+      - name: Check exact subjects
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          cd payload
+          archive="osv-concierge-${TAG#v}-$TARGET.tar.gz"
+          test -s "$archive"
+          sha256sum "$archive" | cmp - SHA256SUMS
+          tar -xOzf "$archive" osv-concierge | cmp - osv-concierge
+          jq -e --arg tag "$TAG" --arg target "$TARGET" '
+            .tag == $tag and .target == $target and .workflow_sha == env.GITHUB_SHA and
+            .workflow_ref == env.GITHUB_REF and .run == env.GITHUB_RUN_ID and
+            .attempt == env.GITHUB_RUN_ATTEMPT' BUILD.json
+      - name: Sign archive, executable and source record with GitHub OIDC
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            payload/*.tar.gz
+            payload/osv-concierge
+            payload/BUILD.json
+          create-storage-record: false
+      - name: Include signed provenance
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: install -m 644 "$BUNDLE" payload/provenance.sigstore.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-concierge-${{ inputs.tag || github.ref_name }}-${{ matrix.target }}
           path: |
-            ${{ steps.package.outputs.directory }}/*.tar.gz
-            ${{ steps.package.outputs.directory }}/SHA256SUMS
-            ${{ steps.package.outputs.directory }}/lts-*.txt
+            payload/*.tar.gz
+            payload/SHA256SUMS
+            payload/BUILD.json
+            payload/provenance.sigstore.json
+            payload/lts-*.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

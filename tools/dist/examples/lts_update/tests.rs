@@ -189,3 +189,29 @@ fn ci_manifest_matches_updater_and_excludes_rc() -> Result<()> {
     assert!(f.root.path().join("bin/osv-concierge").is_file());
     Ok(())
 }
+
+#[test]
+fn only_retry_busy_before_starting() {
+    use io::ErrorKind::{ExecutableFileBusy, PermissionDenied};
+    let mut calls = 0;
+    let recovered = retry_busy(|| {
+        calls += 1;
+        if calls < 2 {
+            Err(ExecutableFileBusy.into())
+        } else {
+            Ok(())
+        }
+    });
+    assert!(recovered.is_ok());
+    assert_eq!(calls, 2);
+    for (kind, expected) in [(PermissionDenied, 1), (ExecutableFileBusy, 4)] {
+        calls = 0;
+        let error = retry_busy::<()>(|| {
+            calls += 1;
+            Err(kind.into())
+        })
+        .unwrap_err();
+        assert_eq!(error.kind(), kind);
+        assert_eq!(calls, expected);
+    }
+}
