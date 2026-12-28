@@ -32,4 +32,6 @@ Install from the repository root with `cargo install --path . --locked` and put 
 
    Use `--package NAME` to focus on a known dependency. Verify the remaining advisories and the test scope before adopting a candidate. Changes are applied manually.
 
+Docker provides the isolated test environment. Container and VM OS packages, including packages managed by NixOS, are outside Concierge's scanning scope. For supported container images, see [OSV-Scanner image scanning](https://google.github.io/osv-scanner/usage/scan-image).
+
 The [Japanese README](README.md) has the full instructions and supported scope. See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).

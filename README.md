@@ -98,6 +98,7 @@ osv-concierge hook install
 ## 対応範囲
 
 - 勧告の検査は npm のロック v2/v3 と Cargo.lock v3/v4 が対象です。Go、Yarn、pnpm、Bun、非公開の取得元などは対象外です。
+- Docker は更新前後の隔離試験に使います。コンテナイメージや VM の OS パッケージ、NixOS のパッケージは Concierge の検査範囲外です。対応するコンテナイメージの OS パッケージは、[公式 OSV-Scanner のイメージ検査](https://google.github.io/osv-scanner/usage/scan-image)を別途使えます。
 - `review` はキャッシュから検証できる更新候補を1件試します。固定版や複数依存の同時更新など、候補を生成できない場合があります。
 - 判定の根拠はロック、DB、実施した試験です。パッケージの真正性や本番での安全性は、判定の範囲に含まれません。
 
