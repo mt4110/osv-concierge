@@ -29,7 +29,7 @@ Homebrew は導入済みの OSV-Scanner がカタログより古い場合にも�
 ```sh
 osv-scanner --version
 mkdir -m 700 "$HOME/osv-concierge-local"
-tar -xzf osv-concierge-0.19.9-aarch64-apple-darwin.tar.gz -C "$HOME/osv-concierge-local"
+tar -xzf osv-concierge-0.20.0-rc.1-aarch64-apple-darwin.tar.gz -C "$HOME/osv-concierge-local"
 export PATH="$HOME/osv-concierge-local:$PATH"
 osv-concierge --version
 ```

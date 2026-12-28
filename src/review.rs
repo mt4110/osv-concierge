@@ -51,12 +51,21 @@ pub fn run(args: &[String]) -> Result<u8, String> {
             eprintln!("{s}")
         }
     })?;
+    let code = decision_code(&result)?;
     if json {
         crate::json::emit(&result)?;
     } else {
         display(&mut io::stdout().lock(), &result).map_err(|e| e.to_string())?;
     }
-    Ok(if result["decision"] == "hold" { 4 } else { 0 })
+    Ok(code)
+}
+
+fn decision_code(result: &Value) -> Result<u8, String> {
+    match result["decision"].as_str() {
+        Some("hold") => Ok(4),
+        Some("recommend" | "clear") => Ok(0),
+        _ => Err("更新候補の判定結果を確認できません。".into()),
+    }
 }
 
 fn display(out: &mut impl Write, v: &Value) -> io::Result<()> {
@@ -226,6 +235,13 @@ fn display(out: &mut impl Write, v: &Value) -> io::Result<()> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn unrecognized_review_decisions_never_clear() {
+        for result in [json!({}), json!({"decision":"unknown"})] {
+            assert!(decision_code(&result).is_err());
+        }
+    }
 
     #[test]
     fn render_counts_once_and_keep_any_failure_visible() {

@@ -63,7 +63,12 @@ fn library_notices(text: &mut String) -> Result<(), String> {
     if !sysroot.status.success() || !Path::new(path).is_absolute() {
         return Err("invalid Rust sysroot".into());
     }
-    let docs = Path::new(path).join("share/doc/rustc");
+    let base = Path::new(path).join("share/doc");
+    let docs = if base.join("rustc/COPYRIGHT-library.html").is_file() {
+        base.join("rustc")
+    } else {
+        base.join("rust")
+    };
     text.push_str("\n=== Rust Standard Library ===\n");
     for name in [
         "COPYRIGHT-library.html",
@@ -73,7 +78,12 @@ fn library_notices(text: &mut String) -> Result<(), String> {
         "licenses/LLVM-exception.txt",
         "licenses/BSD-2-Clause.txt",
     ] {
-        let source=fs::read_to_string(docs.join(name)).map_err(|_|format!("Rust 配布元の表記を確認できません。配布用ツールチェーンの share/doc/rustc/{name} を確認してください。"))?;
+        let source = fs::read_to_string(docs.join(name)).map_err(|_| {
+            format!(
+                "Rust 配布用ツールチェーンの {} を確認してください。",
+                docs.join(name).display()
+            )
+        })?;
         text.push_str(&format!("\n--- {name} ---\n{source}\n"));
     }
     Ok(())

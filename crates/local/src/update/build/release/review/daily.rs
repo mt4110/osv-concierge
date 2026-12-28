@@ -45,7 +45,7 @@ struct Proposal {
     lock: Vec<u8>,
 }
 
-fn cache_path(path: Option<&Path>) -> Result<PathBuf, String> {
+pub(super) fn cache_path(path: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(p) = path {
         return Ok(p.to_path_buf());
     }
@@ -170,6 +170,9 @@ pub fn review_project(
     mut notify: impl FnMut(&str),
 ) -> Result<Value, String> {
     let engine = Engine::parse(opts.socket, opts.start)?;
+    // This must precede even the lockfile-only inspection.
+    super::files::check_source_root(dir)
+        .map_err(|_| "非公開文書の保管場所では更新試験を実行できません。")?;
     let target = check::review_target(dir, opts.kind)?;
     let kind = target.kind;
     if kind == Kind::Rust && (opts.npm_cache.is_some() || opts.test.is_some()) {
@@ -177,9 +180,23 @@ pub fn review_project(
             "Rust は全ターゲットを検証します。--npm-cache と --test は npm 専用です。".into(),
         );
     }
+    if let Err(reason) = crate::guard::osv_allowed() {
+        if crate::guard::stopped_osv(reason).is_some() {
+            let mut result = json!({"schema":1,"kind":kind,"lock_file":target.file,"lock_sha256":target.lock_sha256,
+                "database_sha256":null,"scanner":null,"freshness":null,"packages":target.inventory.packages(),
+                "findings":[],"attempts":[],"skipped":[],"selected":null,"evaluation":null});
+            result["gap"] = json!(reason);
+            return Ok(hold(
+                result,
+                "署名付き承認により OSV-Scanner が利用停止中です。依存を再検査できるまで採用は保留します。",
+            ));
+        }
+        return Err(reason.into());
+    }
     let settings = profile::load()?.ok_or(NO_DB)?;
     let (db, hash) = settings.database(kind)?.ok_or(NO_DB)?;
-    let freshness = settings.freshness(kind, profile::now()?);
+    let started = profile::now()?;
+    let freshness = settings.freshness(kind, started);
     notify("登録済みの OSV DB でロックファイルを検査しています。");
     let mut scanner = Scanner::open(dir)?;
     let (raw_before, before) = scanner.scan(kind, target.file, &target.bytes, &db, true)?;
@@ -192,7 +209,26 @@ pub fn review_project(
             "DB の鮮度を確認できません。osv-concierge setup --refresh で公式 DB を更新してください。",
         ));
     }
+    // Both success paths use the same end-of-run evidence. A clean baseline
+    // skips Docker but still needs a current DB and the same selected lock.
+    let still_current = |scanner: &Scanner, out: &mut Value| -> Result<bool, String> {
+        let current = profile::load()?.ok_or(NO_DB)?;
+        if current != settings
+            || current.database(kind)?.is_none_or(|(_, pin)| pin != hash)
+            || check::verify_locks(dir, opts.kind, &[(target.file, &target.lock_sha256)]).is_err()
+        {
+            return Ok(false);
+        }
+        scanner.verify_executable()?;
+        let end = profile::now()?;
+        let freshness = current.freshness(kind, end);
+        out["freshness"] = json!(freshness);
+        Ok(end >= started && matches!(freshness, Freshness::Current { .. }))
+    };
     if before.findings.is_empty() {
+        if !still_current(&scanner, &mut out)? {
+            return Ok(hold(out, CHANGED));
+        }
         out["decision"] = json!("clear");
         out["reason"] = json!("対象のロックファイルに既知の勧告はありません。");
         return Ok(out);
@@ -216,6 +252,9 @@ pub fn review_project(
                 }
                 (Kind::Rust, "manifest and lockfile required") => {
                     "Cargo の候補生成には Cargo.toml と Cargo.lock が必要です。"
+                }
+                (_, "cannot snapshot files: private source directory") => {
+                    "非公開文書の保管場所があります。非公開文書を除いた点検済みの作業コピーで試してください。"
                 }
                 (_, "cannot snapshot files: unsafe input name") => {
                     "秘密情報を含む可能性のあるファイルがあります。.env や .npmrc などを含まない作業コピーで実行してください。"
@@ -330,16 +369,7 @@ pub fn review_project(
     if !ok {
         return Ok(hold(out, "隔離テストまたは再検査を通過できませんでした。"));
     }
-    scanner.verify_executable()?;
-    let current = profile::load()?.ok_or(NO_DB)?;
-    if Source::read(dir, kind)?.hash != source.hash
-        || current != settings
-        || !matches!(
-            current.freshness(kind, profile::now()?),
-            Freshness::Current { .. }
-        )
-        || current.database(kind)?.is_none_or(|(_, pin)| pin != hash)
-    {
+    if Source::read(dir, kind)?.hash != source.hash || !still_current(&scanner, &mut out)? {
         out["evaluation"] = Value::Null;
         return Ok(hold(out, CHANGED));
     }

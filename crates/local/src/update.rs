@@ -1,5 +1,7 @@
 //! Bind a single local snapshot and Docker image to the comparison workflow.
 mod build;
+pub(crate) use build::load_signing_key;
+pub(crate) use build::worktree_candidates;
 pub use build::{
     Project, Release, Rescan, ReviewOptions, build_proof, build_release, build_remediation, keygen,
     ledger, plan_remediation, rescan_remediation, review_next_update, review_project,
@@ -15,7 +17,7 @@ pub mod fleet;
 mod native;
 pub mod profile;
 mod runner;
-mod scanner;
+pub(crate) mod scanner;
 
 use bundle::{Bundle, DATABASE_LIMIT, Snapshot, archive_digest, scan_archive};
 use concierge_core::{

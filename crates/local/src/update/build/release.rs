@@ -8,6 +8,7 @@ mod review;
 pub use catalog::plan_remediation;
 pub use remediation::{build_remediation, trace_remediation, verify_remediation};
 pub use rescan::{Rescan, rescan_remediation};
+pub(crate) use review::worktree_candidates;
 pub use review::{ReviewOptions, review_next_update, review_project, review_rust_update};
 mod files;
 mod host;

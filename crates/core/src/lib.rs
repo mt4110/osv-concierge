@@ -7,6 +7,7 @@ pub mod assemble;
 pub mod check;
 pub mod digest;
 pub mod ecs;
+pub mod guard;
 mod npm_lock;
 pub mod osv;
 pub mod release;

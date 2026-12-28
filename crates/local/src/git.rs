@@ -1,6 +1,8 @@
 //! Inspect the staged Git objects by object ID without opening working-tree files.
 mod command;
 #[cfg(unix)]
+pub mod guard;
+#[cfg(unix)]
 mod install;
 use command::{git, run};
 use concierge_core::{

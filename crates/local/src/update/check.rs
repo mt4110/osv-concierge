@@ -309,8 +309,8 @@ pub(super) fn project_reusing(
         };
     }
 
-    let targets = targets(&dir, None, &mut result.gaps)?;
-    if targets.is_empty() {
+    let planned = targets(&dir, None, &mut result.gaps)?;
+    if planned.is_empty() {
         return Ok(result);
     }
     let settings = profile::load();
@@ -320,7 +320,7 @@ pub(super) fn project_reusing(
             reason: reason.clone(),
         });
     }
-    for (file, kind) in targets {
+    for &(file, kind) in &planned {
         let bytes = match dir.read(file) {
             Ok(bytes) => bytes,
             Err(_) => {
@@ -373,6 +373,9 @@ pub(super) fn project_reusing(
             path,
         ) {
             Ok(scan) => scan,
+            Err(reason) if let Some(reason) = crate::guard::stopped_osv(&reason) => {
+                Scan::Unavailable { reason }
+            }
             Err(reason) => {
                 result.errors.push(Problem {
                     scope: file,
@@ -389,7 +392,74 @@ pub(super) fn project_reusing(
             osv,
         });
     }
+    // A clean first scan may be out of date by the time the second one ends.
+    if result.decision() == concierge_core::check::Decision::Clear {
+        let verified = (|| {
+            let original = settings
+                .as_ref()
+                .ok()
+                .and_then(Option::as_ref)
+                .ok_or(CHANGED)?;
+            let current = profile::load()?.ok_or(CHANGED)?;
+            if current != *original {
+                return Err(CHANGED.to_owned());
+            }
+            verify_locks(
+                path,
+                None,
+                &result
+                    .locks
+                    .iter()
+                    .map(|lock| (lock.file, lock.lock_sha256.as_str()))
+                    .collect::<Vec<_>>(),
+            )?;
+            scanner
+                .as_ref()
+                .and_then(|s| s.as_ref().ok())
+                .ok_or(CHANGED)?
+                .verify_executable()?;
+            let end = profile::now()?;
+            for (lock, (_, kind)) in result.locks.iter_mut().zip(planned) {
+                if let Scan::Checked { freshness, .. } = &mut lock.osv {
+                    *freshness = current.freshness(kind, end);
+                }
+            }
+            Ok::<_, String>(())
+        })();
+        if let Err(reason) = verified {
+            result.errors.push(Problem {
+                scope: "check",
+                reason,
+            });
+        }
+    }
     Ok(result)
+}
+
+const CHANGED: &str =
+    "検査中に依存の対象または設定が変わりました。対象を確認し、再検査してください。";
+
+/// Compare the full selected scope, including newly added locks and missing siblings.
+pub(super) fn verify_locks(
+    path: &Path,
+    selected: Option<Kind>,
+    expected: &[(&str, &str)],
+) -> Result<(), String> {
+    let dir = Bundle::open(path).map_err(|_| CHANGED)?;
+    let mut gaps = Vec::new();
+    let current = targets(&dir, selected, &mut gaps)?;
+    if !gaps.is_empty()
+        || current.len() != expected.len()
+        || current
+            .iter()
+            .zip(expected)
+            .any(|((name, _), (file, sha))| {
+                name != file || !dir.read(name).is_ok_and(|bytes| digest(&bytes) == *sha)
+            })
+    {
+        return Err(CHANGED.into());
+    }
+    Ok(())
 }
 
 fn run(
@@ -412,6 +482,7 @@ fn run(
     let Some(config) = settings else {
         return Ok(Scan::Failed);
     };
+    crate::guard::osv_allowed()?;
     let Some(config) = config else {
         return Ok(Scan::NotConfigured);
     };
@@ -439,7 +510,7 @@ fn run(
     })
 }
 
-fn unsupported(reason: &str) -> bool {
+pub(crate) fn unsupported(reason: &str) -> bool {
     matches!(
         reason,
         "unsupported Cargo source"
@@ -453,6 +524,22 @@ fn unsupported(reason: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clean_result_must_still_cover_the_selected_locks() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let lock = root.join("Cargo.lock");
+        let sha = digest(b"before");
+        let expected = [("Cargo.lock", sha.as_str())];
+        std::fs::write(&lock, b"before").unwrap();
+        assert!(verify_locks(root, None, &expected).is_ok());
+        std::fs::write(root.join("package.json"), b"{}").unwrap();
+        assert!(verify_locks(root, None, &expected).is_err());
+        assert!(verify_locks(root, Some(Kind::Rust), &expected).is_ok());
+        std::fs::write(&lock, b"after").unwrap();
+        assert!(verify_locks(root, Some(Kind::Rust), &expected).is_err());
+    }
 
     #[test]
     fn setup_results_are_bound_to_both_inputs_and_the_ecosystem() {

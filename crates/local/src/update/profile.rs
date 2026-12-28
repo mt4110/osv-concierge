@@ -30,7 +30,7 @@ const NAME: &str = "scan.json";
 const LIMIT: u64 = 32 * 1024;
 const INVALID: &str = "~/.config/osv-concierge/scan.json の形式・所有者・権限を確認してください";
 
-pub(super) fn now() -> Result<u64, String> {
+pub(crate) fn now() -> Result<u64, String> {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|t| t.as_secs())
@@ -71,7 +71,7 @@ impl Profile {
         }
     }
 
-    pub(super) fn freshness(&self, kind: Kind, now: u64) -> Freshness {
+    pub(crate) fn freshness(&self, kind: Kind, now: u64) -> Freshness {
         self.pin(kind)
             .and_then(|pin| pin.export)
             .map_or(Freshness::Unknown, |export| export.at(now))
@@ -94,6 +94,21 @@ impl Profile {
             ));
         }
         Ok(Some((data, &pin.sha256)))
+    }
+
+    /// Worktree guard never opens a DB placed under an excluded private-docs path.
+    pub(crate) fn guard_database(&self, kind: Kind) -> Result<Option<(Vec<u8>, &str)>, String> {
+        if self
+            .pin(kind)
+            .is_some_and(|pin| concierge_core::guard::paths::private(pin.path.as_bytes()))
+        {
+            return Err(INVALID.into());
+        }
+        self.database(kind)
+    }
+
+    pub(crate) fn same_database_pin(&self, current: &Self, kind: Kind) -> bool {
+        self.pin(kind) == current.pin(kind)
     }
 
     fn encode(&self) -> Vec<u8> {

@@ -24,7 +24,19 @@ pub enum Scope {
 }
 
 pub fn read(root: &Path, scope: Scope) -> Result<Files, String> {
+    if scope == Scope::Source {
+        check_source_root(root)?;
+    }
     read_dir(Bundle::open(root).map_err(|e| e.to_string())?, scope)
+}
+
+pub(super) fn check_source_root(root: &Path) -> Result<(), String> {
+    use std::os::unix::ffi::OsStrExt;
+    let private = |p: &Path| concierge_core::guard::paths::private(p.as_os_str().as_bytes());
+    if private(root) || root.canonicalize().is_ok_and(|p| private(&p)) {
+        return Err("cannot snapshot files: private source directory".into());
+    }
+    Ok(())
 }
 
 pub fn read_dir(dir: Bundle, scope: Scope) -> Result<Files, String> {
@@ -58,6 +70,11 @@ fn walk(
             .map_err(|_| invalid("non UTF8 file"))?;
         if matches!(name, "." | ".." | ".DS_Store") {
             continue;
+        }
+        // Source is also used for signed builds. Refuse before descending,
+        // rather than silently changing the set of files covered by a proof.
+        if scope == Scope::Source && concierge_core::guard::paths::private(name.as_bytes()) {
+            return Err(invalid("private source directory"));
         }
         if scope == Scope::Source
             && ((prefix.is_empty()
@@ -206,5 +223,90 @@ impl Source {
             materialize(&modules, &dest.join("node_modules")).map_err(|e| e.to_string())?
         }
         Ok(fingerprint(&modules))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, os::unix::fs::symlink};
+
+    const LOCK: &[u8] = b"version = 4\n";
+    const PRIVATE: &str = "cannot snapshot files: private source directory";
+
+    fn source_fixture() -> tempfile::TempDir {
+        let root = tempfile::tempdir().unwrap();
+        fs::write(root.path().join("Cargo.toml"), b"[workspace]\n").unwrap();
+        fs::write(root.path().join("Cargo.lock"), LOCK).unwrap();
+        root
+    }
+
+    #[test]
+    fn source_refuses_private_paths_before_walking_their_contents() {
+        for name in [
+            "private_docs",
+            "docs/nested/.private_docs",
+            "docs/PRIVATE_DOCS",
+        ] {
+            let root = source_fixture();
+            let private = root.path().join(name);
+            fs::create_dir_all(&private).unwrap();
+            // Traversing this directory would instead produce the unsafe-name error.
+            fs::write(private.join(".env.fixture"), b"fixture\n").unwrap();
+            assert_eq!(
+                Source::read(&private, Kind::Rust).err().as_deref(),
+                Some(PRIVATE)
+            );
+            assert_eq!(
+                Source::read(root.path(), Kind::Rust).err().as_deref(),
+                Some(PRIVATE)
+            );
+        }
+    }
+
+    #[test]
+    fn source_never_follows_a_private_or_ordinary_link() {
+        let outside = tempfile::tempdir().unwrap();
+        fs::write(outside.path().join("external.txt"), b"fixture\n").unwrap();
+        let ordinary_link_error = "cannot snapshot files: link, special file or oversized tree";
+        for (name, expected) in [
+            ("nested/.private_docs", PRIVATE),
+            ("nested/link", ordinary_link_error),
+        ] {
+            let root = source_fixture();
+            fs::create_dir(root.path().join("nested")).unwrap();
+            symlink(outside.path(), root.path().join(name)).unwrap();
+            assert_eq!(
+                Source::read(root.path(), Kind::Rust).err().as_deref(),
+                Some(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn source_retains_ordinary_files_and_ignores_build_outputs() {
+        let root = source_fixture();
+        fs::create_dir(root.path().join("docs")).unwrap();
+        fs::write(
+            root.path().join("docs/private_docs_example.md"),
+            b"public example\n",
+        )
+        .unwrap();
+        let initial = Source::read(root.path(), Kind::Rust).unwrap();
+        assert_eq!(
+            initial.files.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["Cargo.lock", "Cargo.toml", "docs/private_docs_example.md"]
+        );
+        assert_eq!(initial.lock, digest(LOCK));
+
+        let generated = root.path().join("target/.private_docs");
+        fs::create_dir_all(&generated).unwrap();
+        fs::write(generated.join("example.txt"), b"ignored build output\n").unwrap();
+        let with_output = Source::read(root.path(), Kind::Rust).unwrap();
+        assert_eq!(with_output.hash, initial.hash);
+        assert_eq!(
+            with_output.files["docs/private_docs_example.md"].bytes,
+            b"public example\n"
+        );
     }
 }

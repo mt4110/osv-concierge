@@ -63,6 +63,14 @@ fn short_help_and_command_help_do_not_execute_operations() {
     assert!(top.contains("check") && top.contains("help setup") && top.contains("help all"));
     assert!(top.contains("登録済みの DB") && top.contains("公開 OSV DB"));
     assert!(!top.contains("archive-retire"));
+    for command in ["check", "review", "pre-commit", "guard --staged"] {
+        assert!(top.contains(&format!("osv-concierge {command}")));
+    }
+    let guard = String::from_utf8(run(dir.path(), &["help", "guard"], 0).stdout).unwrap();
+    assert!(guard.contains("/usr/bin/bwrap") && guard.contains("/usr/local/bin/osv-scanner"));
+    assert!(guard.contains("ロックがなければ依存は未確認") && guard.contains("NixOS は部分検査"));
+    let hook = String::from_utf8(run(dir.path(), &["pre-commit", "--help"], 0).stdout).unwrap();
+    assert!(hook.contains("OSV 検査は含みません") && hook.contains("警告のみ・対象なしは終了0"));
     let setup_help = run(dir.path(), &["help", "setup"], 0);
     assert_eq!(
         setup_help.stdout,
@@ -597,7 +605,9 @@ fn cargo_local_findings_are_excluded_and_go_coverage_is_visible() {
         .output()
         .unwrap();
     assert_eq!(out.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&out.stdout).contains("公式 OSV-Scanner v2 が必要"));
+    let diagnostics = String::from_utf8_lossy(&out.stdout);
+    assert!(diagnostics.contains("公式 OSV-Scanner v2 が必要"));
+    assert!(diagnostics.contains("検査フォルダの外") && diagnostics.contains("PATH"));
 }
 
 #[test]

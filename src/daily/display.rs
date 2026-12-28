@@ -208,6 +208,9 @@ pub(super) fn write(out: &mut impl Write, check: &Check, decision: Decision) -> 
                 empty = true;
                 writeln!(out, "  OSV 未検査（公開依存なし）")?;
             }
+            Scan::Unavailable { reason } => {
+                writeln!(out, "  OSV 未検査。{}", crate::guard::reason(reason))?
+            }
             Scan::Failed => writeln!(out, "  OSV 検査失敗")?,
         }
     }
