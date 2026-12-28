@@ -14,7 +14,7 @@ concierge-core.workspace = true
 [target.'cfg(unix)'.dependencies]
 serde_json = { workspace = true, features = ["std"] }
 semver = { version = "1.0.28", default-features = false }
-base64 = "0.22.1"
+base64 = "0.23.1"
 ed25519-dalek = "3.0.0"
 getrandom = "0.4"
 zeroize = "1.9"
