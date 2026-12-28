@@ -7,7 +7,7 @@ image=docker.io/library/buildpack-deps@sha256:d58d31e7fb9803d0479ba69caa3e077e26
 mkdir "$work"/{target,cargo,home}
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp:rw,exec,nosuid,nodev \
-  -v "$PWD:/src:ro" -w /src -v "$work/target:/src/target" -v "$work:/dist" \
+  -v "$PWD:/opt/concierge-build-root:ro" -w /opt/concierge-build-root -v "$work/target:/opt/concierge-build-root/target" -v "$work:/dist" \
   -v "$(rustc --print sysroot):/rust:ro" \
   -v "${CARGO_HOME:-$HOME/.cargo}/registry:/dist/cargo/registry:ro" \
   -e PATH=/rust/bin:/usr/bin:/bin -e HOME=/dist/home -e CARGO_HOME=/dist/cargo \

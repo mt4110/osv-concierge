@@ -111,6 +111,20 @@ fn valid_hex(s: &str, len: usize) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
+// A concurrently spawning child can briefly inherit a writable descriptor on Linux.
+// Retry only a refused exec, never a process that started and returned an error.
+fn retry_busy<T>(mut start: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    for delay in [10, 30, 100] {
+        match start() {
+            Err(e) if e.kind() == io::ErrorKind::ExecutableFileBusy => {
+                std::thread::sleep(std::time::Duration::from_millis(delay));
+            }
+            result => return result,
+        }
+    }
+    start()
+}
+
 fn update(
     root: &Path,
     signers: &str,
@@ -200,7 +214,7 @@ fn update(
             output.sync_all()?;
         }
     }
-    let probe = Command::new(&executable).arg("--version").output()?;
+    let probe = retry_busy(|| Command::new(&executable).arg("--version").output())?;
     if !probe.status.success() || probe.stdout != format!("osv-concierge {release}\n").as_bytes() {
         return Err("LTS executable version mismatch".into());
     }
