@@ -9,6 +9,7 @@ number='(0|[1-9][0-9]{0,8})'
 [[ $tag =~ ^v$number\.$number\.$number(-rc\.[1-9][0-9]{0,8})?$ ]] || exit 1
 ref="refs/tags/$tag"
 [[ $(git cat-file -t "$ref") = tag ]] || exit 1
+git cat-file tag "$ref" | grep -Fx -- "-----BEGIN SSH SIGNATURE-----" >/dev/null
 git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$key" verify-tag "$ref"
 # Ref aliases, nested tags, and signed objects from another version are invalid.
 [[ $(git for-each-ref --format='%(tag) %(objecttype) %(*objecttype)' "$ref") = "$tag tag commit" ]] || exit 1

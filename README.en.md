@@ -8,6 +8,8 @@ The [Apple Silicon and GNU/Linux x86_64 preview](docs/guard.md) adds `guard` for
 
 ## Everyday use
 
+[Automatic LTS updates](docs/ci-lts.md) require a separate opt-in installation. No stable LTS is available yet. Source installs do not schedule network requests.
+
 Install from the repository root with `cargo install --path . --locked` and put [OSV-Scanner v2](https://google.github.io/osv-scanner/installation/) on your PATH. The source build requires a toolchain that supports Rust 2024 and a system linker.
 
 1. **Check dependencies.** Run this in the directory containing the lockfile.
