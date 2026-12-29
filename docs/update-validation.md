@@ -51,7 +51,7 @@ JSONにはイメージID、OSV・Node・npmの版、DBとlockfileのSHA-256、�
 
 ## 実環境テストを再実行する
 
-更新検証2件、組み込みビルダー2件、署名・Dockerfile関連3件を実行します。Dockerのcontainerd image storeとBuildxで動作を確認しています。試験後もローカルにタグなしイメージが残ります。
+更新検証・npm の隔離試験3件、組み込みビルダー2件、署名・Dockerfile関連3件を実行します。npm の隔離試験にはホストの PATH 上に公式 OSV-Scanner v2 が必要です。Dockerのcontainerd image storeとBuildxで動作を確認しています。試験後もローカルにタグなしイメージが残ります。
 
 ```sh
 export CONCIERGE_TEST_IMAGE="$image_id"

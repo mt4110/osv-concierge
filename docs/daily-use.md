@@ -106,6 +106,8 @@ osv-concierge review
 
 `review-update` はホスト上の公式 OSV-Scanner で基準版と候補を同じ DB に照合します。Docker を使う試験では各版を別のコンテナで実行し、外部通信の遮断とローカル TCP の往復を確認します。依存キャッシュと信頼できる Linux テストイメージを事前に用意し、例のタグとソケットを手元の環境に合わせてください。
 
+Docker での `review` と `review-update` は、空の作業ボリュームの権限設定だけをコンテナ内の UID 0 で行います。この段階ではプロジェクトを渡しません。依存の導入と試験は別のコンテナで UID・GID 10001 を使います。いずれも外部通信を遮断し、Linux capability をすべて外します。試験には Docker 側のディスクにも空きが必要です。
+
 `--test-image` は `sha256:` から始まる完全なローカル ID です。稼働中の Docker が1つなら `--socket UNIX_SOCKET` を省略できます。停止中なら代わりに `--start desktop` または `--start colima:NAME` を使えます。旧式の位置引数 `IMAGE_ID [UNIX_SOCKET]` は `review-update` のみ互換です。`--test-image` 省略でホストの隔離テストを使えるのは旧 Rust 構文のみです。
 
 ローカルの Unix ソケットだけを使います。複数の Docker がある場合は `--socket` で選んでください。`--start` は既存の環境を起動してそのまま残します。自動起動設定のある別のコンテナも動くことがあるので、テスト専用環境を推奨します。環境を用意できない場合はエラーで止まり、ホスト上での実行に自動切り替えしません。

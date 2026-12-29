@@ -26,6 +26,9 @@ osv-concierge review --kind rust --package serde_json
 
 ### 検査の範囲
 
+- 作業ファイルの名前が複数の検査条件に一致すると、該当する検査をすべて実行します。たとえば `dockerfile.rs` は Rust と Dockerfile の両方が対象です。Rust の検査が通っても、Trivy が Dockerfile として解析できなければ、その分は未確認です。
+- コード中に `nosem`、`nosemgrep`、`noopengrep` が単独の語としてあると、抑制指示の可能性があるため未確認にします。試験用の文字列も含みます。指示を取り除いて通過させる前に、該当箇所と規則を確認してください。
+
 - `#1` などは採取した相対パスをバイト順に並べた一時番号です。元のパス、ソースの断片、秘密の値は表示しません。行番号や規則名と併せて手元で確認してください。JSON の `scope` は `worktree` です。
 - `.git`、`private_docs`、`.private_docs`、生成物ディレクトリの `target`、`node_modules`、`.next`、`.local-dist` を除外します。`.gitignore` は検査の除外設定に使いません。リンク、バイナリ、LFS ポインタ、解析の欠落、上限超過は通過にしません。上限は1ファイル8 MiB、合計64 MiB、深さ32、列挙12,000件です。
 - コード規則は `.rs`、`.js`、`.jsx`、`.ts`、`.tsx`、`.mjs`、`.cjs` が対象です。単一ファイル内の特定の書き方を調べます。Actions は `.github/workflows` 直下の YAML と `action.yml`・`action.yaml` が対象です。`uses` など参照の可能性がある場合は参照先の確認不足を残します。コメントの文字列でも未確認になることがあります。

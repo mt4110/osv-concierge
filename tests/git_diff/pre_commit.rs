@@ -86,15 +86,20 @@ fn daily_check_keeps_staged_risk_separate_from_the_working_lock_and_missing_db()
 #[test]
 fn clean_and_warning_only_commits_succeed() {
     let repo = Repo::new();
-    // Exercise quoting of the path recorded by the installer.
-    let executable = repo.0.join("a tool's osv-concierge");
-    fs::copy(EXE, &executable).unwrap();
+    // A concurrent fork can inherit a writable copy until exec, causing ETXTBSY
+    // on Linux. Keep the quoted path on the same filesystem as the built CLI
+    // and never open the executable for writing.
+    let tools = tempfile::tempdir_in(Path::new(EXE).parent().unwrap()).unwrap();
+    let executable = tools.path().join("a tool's osv-concierge");
+    fs::hard_link(EXE, &executable).unwrap();
     let installed = repo
         .isolated(Command::new(&executable))
         .args(["hook", "install"])
         .output()
         .unwrap();
     assert!(installed.status.success(), "{installed:?}");
+    let hook = fs::read_to_string(repo.0.join(".git/hooks/pre-commit")).unwrap();
+    assert!(hook.contains(r"a tool'\''s osv-concierge"));
 
     stage(
         &repo,

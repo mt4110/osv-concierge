@@ -172,7 +172,10 @@ fn ci_manifest_matches_updater_and_excludes_rc() -> Result<()> {
         &data,
     )?;
     let issue = |tag: &str| {
-        Command::new("bash")
+        Command::new("/bin/bash")
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .args(["--noprofile", "--norc"])
             .arg(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../ci/lts-manifest.sh"

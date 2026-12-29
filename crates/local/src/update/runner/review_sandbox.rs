@@ -18,6 +18,10 @@ const LIMITS: &[&str] = &[
     "--cpus=2",
     "--pids-limit=512",
 ];
+// Only the empty, root-owned volume needs its owner's credentials. No project
+// input or host paths are mounted here. Keep all capability and network limits.
+const INIT_USER: &str = "--user=0:0";
+const TEST_USER: &str = "--user=10001:10001";
 pub(in crate::update) const LOOPBACK_READY: &str =
     "concierge: loopback only, TCP verified, external TCP and UDP unreachable";
 
@@ -31,7 +35,7 @@ impl<'a> Sandbox<'a> {
     pub(super) fn recipe(&self, engine: &str, scope: &str, script: &str, probe: &[u8]) -> String {
         digest(
             format!(
-                "dependency-review/{engine}\n{}\n{}\n{}\n{}\n{scope}",
+                "dependency-review/{engine}\n{}\n{}\n{}\n{}\n{INIT_USER}\n{TEST_USER}\n{scope}",
                 self.0.image,
                 digest(probe),
                 digest(script.as_bytes()),
@@ -82,6 +86,7 @@ impl<'a> Sandbox<'a> {
     ) -> Result<Capture, String> {
         let mut init = self.0.command();
         init.args(["run", "--rm"]).args(LIMITS).args([
+            INIT_USER,
             "--mount",
             mount,
             "--entrypoint=/usr/bin/timeout",
@@ -110,7 +115,7 @@ impl<'a> Sandbox<'a> {
             .args(["run", "--rm", "--interactive", "--name", &name])
             .args(LIMITS)
             .args([
-                "--user=10001:10001",
+                TEST_USER,
                 "--tmpfs=/tmp:rw,exec,nodev,nosuid,mode=1777,size=256m",
                 "--mount",
                 mount,
