@@ -72,7 +72,7 @@ server.listen(0, '127.0.0.1', () => {
         report["validation"]["tool_versions"]
             .as_str()
             .unwrap()
-            .starts_with("osv-concierge-native/")
+            .starts_with("osv-scanner/2.")
     );
     assert_eq!(report["validation"]["recommended"], "b-good.json");
     assert_eq!(

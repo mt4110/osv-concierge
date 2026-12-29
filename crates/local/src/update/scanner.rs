@@ -432,7 +432,7 @@ mod tests {
             ("/usr/bin/head -c 65537 /dev/zero >&2", 1000, "limit"),
         ] {
             let mut cmd = Command::new("/bin/sh");
-            cmd.args(["-c", script]);
+            cmd.env_clear().args(["-c", script]);
             let capture = runner::scanner_output(cmd, Duration::from_millis(timeout)).unwrap();
             match expected {
                 "timeout" => assert!(matches!(capture.failure, Some(Failure::Timeout))),

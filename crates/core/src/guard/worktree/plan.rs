@@ -83,12 +83,10 @@ pub fn tasks(
     if !bytes.is_empty() {
         require(Check::Secret, crate::guard::GITLEAKS_POLICY);
     }
+    // A name such as dockerfile.rs or .github/workflows/Dockerfile.yml
+    // also requires its language-specific check, even if Trivy cannot parse it.
     if paths::dockerfile(path) {
-        if bytes.is_empty() {
-            require(Check::Input, "empty_file");
-        }
         require(Check::Dockerfile, "trivy-0.77.0-embedded");
-        return required;
     }
 
     let name = path.rsplit(|b| *b == b'/').next().unwrap_or_default();
@@ -172,6 +170,24 @@ mod tests {
         let keys = tasks(3, b"configs/build.yml", Some(b"fixture"), None);
         assert_eq!(keys.len(), 1);
         assert_eq!(keys[0].check, Check::Secret);
+    }
+
+    #[test]
+    fn ambiguous_names_keep_both_checks() {
+        for (path, check) in [
+            (b"src/dockerfile.rs".as_slice(), Check::Code),
+            (b"Dockerfile.prod.ts", Check::Code),
+            (b".github/workflows/Dockerfile.yml", Check::Workflow),
+        ] {
+            let keys = tasks(1, path, Some(b"source"), None);
+            assert_eq!(
+                keys.iter().map(|key| key.check).collect::<Vec<_>>(),
+                [Check::Secret, Check::Dockerfile, check]
+            );
+            let empty = tasks(1, path, Some(b""), None);
+            assert_eq!(empty.len(), 3);
+            assert_eq!(empty[2].policy, "empty_file");
+        }
     }
 
     #[test]

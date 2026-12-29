@@ -99,7 +99,7 @@ fn rust_review_checks_loopback_and_keeps_a_failed_candidate_on_hold() {
         result["validation"]["tool_versions"]
             .as_str()
             .unwrap()
-            .starts_with("osv-concierge-native/")
+            .starts_with("osv-scanner/2.")
     );
     assert_eq!(result["test_environment"]["kind"], "docker_loopback");
     assert_eq!(result["test_diagnostics"].as_array().unwrap().len(), 2);

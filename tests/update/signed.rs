@@ -187,7 +187,11 @@ fn reject_change(file: &str, reason: &str) {
     assert!(keys(&root.join("keys")).status.success());
     let recipe = root.join("Dockerfile");
     let content = include_str!("../fixtures/update/App.Dockerfile")
-        .replace("USER node", &format!("RUN echo ' ' >> {file}\nUSER node"));
+        // Only this deliberately modified fixture needs to write root-owned files.
+        .replace(
+            "USER node",
+            &format!("USER 0:0\nRUN echo ' ' >> {file}\nUSER node"),
+        );
     fs::write(&recipe, content).unwrap();
     reject(build(root, &recipe), reason);
     for f in ["proof.sig", "proof.json"] {
